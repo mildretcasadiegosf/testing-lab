@@ -33,5 +33,30 @@ describe('validateTaskTitle', () => {
       const titulo101 = 'A'.repeat(101);
       expect(validateTaskTitle(titulo101)).toBe('El título no puede exceder los 100 caracteres');
     });
+
+    it('ignora los espacios que rodean un título válido (trim)', () => {
+      // El título es válido una vez recortados los espacios laterales.
+      expect(validateTaskTitle('   Comprar pan   ')).toBe(null);
+    });
+
+    it('cuenta la longitud sin los espacios laterales', () => {
+      // "  xy  " tiene 2 caracteres reales -> mensaje de longitud mínima.
+      expect(validateTaskTitle('  xy  ')).toBe('El título debe tener al menos 3 caracteres');
+    });
+
+    // Caso límite 1: entradas nulas/indefinidas.
+    it('trata null y undefined como título obligatorio', () => {
+      // @ts-expect-error probando null en runtime
+      expect(validateTaskTitle(null)).toBe('El título es obligatorio');
+      // @ts-expect-error probando undefined en runtime
+      expect(validateTaskTitle(undefined)).toBe('El título es obligatorio');
+    });
+
+    // Caso límite 2: entradas de tipo inesperado en runtime.
+    it('lanza un error cuando recibe un número (entrada inesperada)', () => {
+      // Un número truthy no tiene .trim(), por lo que se lanza una excepción.
+      // @ts-expect-error probando número en runtime
+      expect(() => validateTaskTitle(12345)).toThrow();
+    });
   });
 });
